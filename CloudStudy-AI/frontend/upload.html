@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Upload Document | CloudStudy-AI</title>
+  <link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <!-- Header / Navigation -->
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="index.html" class="brand" aria-label="CloudStudy AI Homepage">
+        <div class="brand-icon">⚡</div>
+        <span class="brand-name">CloudStudy.AI</span>
+      </a>
+
+      <button class="mobile-menu-toggle" id="mobile-menu-btn" aria-label="Toggle navigation" aria-expanded="false">☰</button>
+
+      <ul class="nav-links">
+        <li><a href="index.html" class="nav-link">Home</a></li>
+        <li><a href="dashboard.html" class="nav-link">Dashboard</a></li>
+        <li><a href="upload.html" class="nav-link active">Upload</a></li>
+        <li><a href="chat.html" class="nav-link">AI Tutor</a></li>
+        <li><a href="summary.html" class="nav-link">Summaries</a></li>
+        <li><a href="quiz.html" class="nav-link">Quizzes</a></li>
+      </ul>
+
+      <div class="nav-actions" id="nav-user-container"></div>
+    </div>
+  </header>
+
+  <main class="container container-sm" style="padding: 3rem 1.5rem 5rem;">
+    <div style="text-align: center; margin-bottom: 2rem;">
+      <h1 class="title-section">Ingest Study Documents</h1>
+      <p class="subtitle" style="margin: 0 auto;">
+        Upload PDFs, lecture slides, or textbook chapters. Documents are processed via AWS S3, text-extracted, and indexed into Amazon Bedrock Knowledge Base.
+      </p>
+    </div>
+
+    <!-- Drag & Drop Zone -->
+    <div class="dropzone" id="upload-dropzone" tabindex="0" role="button" aria-label="Drag and drop or browse study files">
+      <div class="dropzone-icon" aria-hidden="true">☁️</div>
+      <div>
+        <h3 style="font-size: 1.125rem; font-weight: 600; margin-bottom: 0.25rem;">Drag and drop your study file here</h3>
+        <p style="font-size: 0.8125rem; color: var(--text-secondary);">Supports PDF, DOCX, TXT up to 50MB</p>
+      </div>
+      <label for="file-input" class="btn btn-outline btn-sm" style="cursor: pointer;" onclick="event.stopPropagation()">
+        Browse Files on Device
+      </label>
+      <input type="file" id="file-input" accept=".pdf,.docx,.txt,application/pdf" style="display: none;">
+    </div>
+
+    <!-- Processing Pipeline Visualization -->
+    <div id="pipeline-card" class="card" style="display: none; margin-top: 1.5rem;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+        <span style="font-weight: 600; font-size: 0.9375rem;" id="processing-file-name">Processing Document...</span>
+        <span id="processing-pct" style="color: #818cf8; font-weight: 700; font-size: 0.875rem;">0%</span>
+      </div>
+
+      <div class="quiz-progress-bar" style="margin-bottom: 1.5rem;">
+        <div id="upload-progress-fill" class="quiz-progress-fill" style="width: 0%;"></div>
+      </div>
+
+      <div class="pipeline-steps">
+        <div class="pipeline-step" id="step-1">
+          <div class="step-bubble">1</div>
+          <span>S3 Upload</span>
+        </div>
+        <div class="pipeline-step" id="step-2">
+          <div class="step-bubble">2</div>
+          <span>OCR Extract</span>
+        </div>
+        <div class="pipeline-step" id="step-3">
+          <div class="step-bubble">3</div>
+          <span>Vector Index</span>
+        </div>
+        <div class="pipeline-step" id="step-4">
+          <div class="step-bubble">4</div>
+          <span>Ready</span>
+        </div>
+      </div>
+
+      <div id="pipeline-completed-actions" style="display: none; margin-top: 1.5rem; text-align: center;">
+        <p style="color: #34d399; font-size: 0.9375rem; margin-bottom: 1rem; font-weight: 600;">
+          ✓ Document indexed successfully! Where would you like to start?
+        </p>
+        <div style="display: flex; gap: 0.75rem; justify-content: center; flex-wrap: wrap;">
+          <a href="chat.html" class="btn btn-primary btn-sm">💬 Ask AI Tutor</a>
+          <a href="summary.html" class="btn btn-secondary btn-sm">📝 View Summary</a>
+          <a href="quiz.html" class="btn btn-outline btn-sm">🎯 Take Quiz</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Existing Indexed Documents -->
+    <div style="margin-top: 3rem;">
+      <h2 class="title-card" style="margin-bottom: 1rem;">Currently Ingested Files</h2>
+      <div id="uploaded-files-list" style="display: flex; flex-direction: column; gap: 0.75rem;">
+        <!-- Injected via JS -->
+      </div>
+    </div>
+  </main>
+
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    const dropzone = document.getElementById('upload-dropzone');
+    const fileInput = document.getElementById('file-input');
+    const pipelineCard = document.getElementById('pipeline-card');
+    const progressFill = document.getElementById('upload-progress-fill');
+    const progressPct = document.getElementById('processing-pct');
+    const fileNameDisplay = document.getElementById('processing-file-name');
+    const completedActions = document.getElementById('pipeline-completed-actions');
+
+    // Make entire dropzone clickable & keyboard accessible
+    dropzone.addEventListener('click', (e) => {
+      if (e.target !== fileInput) {
+        fileInput.click();
+      }
+    });
+
+    dropzone.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        fileInput.click();
+      }
+    });
+
+    // Drag-drop events
+    ['dragenter', 'dragover'].forEach(eventName => {
+      dropzone.addEventListener(eventName, (e) => {
+        e.preventDefault();
+        dropzone.classList.add('dragover');
+      });
+    });
+
+    ['dragleave', 'drop'].forEach(eventName => {
+      dropzone.addEventListener(eventName, (e) => {
+        e.preventDefault();
+        dropzone.classList.remove('dragover');
+      });
+    });
+
+    dropzone.addEventListener('drop', (e) => {
+      const files = e.dataTransfer.files;
+      if (files && files.length > 0) processUpload(files[0]);
+    });
+
+    fileInput.addEventListener('change', (e) => {
+      if (e.target.files && e.target.files.length > 0) {
+        processUpload(e.target.files[0]);
+      }
+    });
+
+    async function processUpload(file) {
+      if (!file) return;
+
+      // Frontend validation check
+      const validation = window.api.validateFile(file);
+      if (!validation.valid) {
+        window.showToast(validation.error, 'error');
+        fileInput.value = '';
+        return;
+      }
+
+      pipelineCard.style.display = 'block';
+      completedActions.style.display = 'none';
+      fileNameDisplay.textContent = `Processing: ${file.name}`;
+      
+      // Reset pipeline bubbles
+      ['step-1', 'step-2', 'step-3', 'step-4'].forEach(id => {
+        const el = document.getElementById(id);
+        el.classList.remove('active', 'completed');
+      });
+      document.getElementById('step-1').classList.add('active');
+
+      try {
+        await window.api.uploadDocument(file, (pct) => {
+          progressFill.style.width = pct + '%';
+          progressPct.textContent = pct + '%';
+
+          if (pct >= 25) {
+            document.getElementById('step-1').classList.remove('active');
+            document.getElementById('step-1').classList.add('completed');
+            document.getElementById('step-2').classList.add('active');
+          }
+          if (pct >= 60) {
+            document.getElementById('step-2').classList.remove('active');
+            document.getElementById('step-2').classList.add('completed');
+            document.getElementById('step-3').classList.add('active');
+          }
+          if (pct >= 90) {
+            document.getElementById('step-3').classList.remove('active');
+            document.getElementById('step-3').classList.add('completed');
+            document.getElementById('step-4').classList.add('active');
+          }
+          if (pct === 100) {
+            document.getElementById('step-4').classList.remove('active');
+            document.getElementById('step-4').classList.add('completed');
+          }
+        });
+
+        window.showToast(`${file.name} uploaded and indexed!`, 'success');
+        completedActions.style.display = 'block';
+        fileInput.value = '';
+        loadFilesList();
+      } catch (err) {
+        window.showToast(`Upload failed: ${err.message}`, 'error');
+        fileInput.value = '';
+      }
+    }
+
+    async function loadFilesList() {
+      const container = document.getElementById('uploaded-files-list');
+      const docs = await window.api.getDocuments();
+      container.innerHTML = '';
+
+      if (docs.length === 0) {
+        container.innerHTML = '<p style="color: var(--text-muted); font-size: 0.875rem;">No files uploaded yet.</p>';
+        return;
+      }
+
+      docs.forEach(doc => {
+        const item = document.createElement('div');
+        item.className = 'card';
+        item.style.padding = '1rem 1.25rem';
+        item.style.display = 'flex';
+        item.style.justifyContent = 'space-between';
+        item.style.alignItems = 'center';
+        item.style.flexWrap = 'wrap';
+        item.style.gap = '0.75rem';
+        item.innerHTML = `
+          <div style="display: flex; align-items: center; gap: 0.75rem;">
+            <span style="font-size: 1.5rem;" aria-hidden="true">📄</span>
+            <div>
+              <div style="font-weight: 600; font-size: 0.9375rem;">${doc.title}</div>
+              <div style="font-size: 0.75rem; color: var(--text-muted);">${doc.size} • ${doc.pages} pages • Uploaded ${doc.uploadedAt}</div>
+            </div>
+          </div>
+          <div style="display: flex; gap: 0.5rem; align-items: center;">
+            <a href="chat.html?doc=${doc.id}" class="btn btn-outline btn-sm">Chat</a>
+            <a href="summary.html?doc=${doc.id}" class="btn btn-secondary btn-sm">Summary</a>
+            <button onclick="deleteDoc('${doc.id}')" class="btn btn-ghost btn-sm" style="color: #f87171;" title="Delete" aria-label="Delete ${doc.title}">🗑</button>
+          </div>
+        `;
+        container.appendChild(item);
+      });
+    }
+
+    async function deleteDoc(id) {
+      if (confirm('Are you sure you want to delete this document from your knowledge base?')) {
+        await window.api.deleteDocument(id);
+        window.showToast('Document removed from knowledge base', 'info');
+        loadFilesList();
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', loadFilesList);
+  </script>
+</body>
+</html>

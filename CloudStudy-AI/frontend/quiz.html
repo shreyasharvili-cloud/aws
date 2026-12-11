@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Interactive AI Quiz | CloudStudy-AI</title>
+  <link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <!-- Header / Navigation -->
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="index.html" class="brand" aria-label="CloudStudy AI Homepage">
+        <div class="brand-icon">⚡</div>
+        <span class="brand-name">CloudStudy.AI</span>
+      </a>
+
+      <button class="mobile-menu-toggle" id="mobile-menu-btn" aria-label="Toggle navigation" aria-expanded="false">☰</button>
+
+      <ul class="nav-links">
+        <li><a href="index.html" class="nav-link">Home</a></li>
+        <li><a href="dashboard.html" class="nav-link">Dashboard</a></li>
+        <li><a href="upload.html" class="nav-link">Upload</a></li>
+        <li><a href="chat.html" class="nav-link">AI Tutor</a></li>
+        <li><a href="summary.html" class="nav-link">Summaries</a></li>
+        <li><a href="quiz.html" class="nav-link active">Quizzes</a></li>
+      </ul>
+
+      <div class="nav-actions" id="nav-user-container"></div>
+    </div>
+  </header>
+
+  <main class="container" style="padding: 2.5rem 1.5rem 5rem;">
+    <!-- Setup / Configuration Card -->
+    <div id="quiz-setup-card" class="card" style="max-width: 600px; margin: 0 auto 2rem;">
+      <h1 class="title-card" style="text-align: center; margin-bottom: 0.5rem;">Generate Practice Quiz</h1>
+      <p style="color: var(--text-secondary); font-size: 0.875rem; text-align: center; margin-bottom: 1.5rem;">
+        Amazon Bedrock dynamically synthesizes questions with answers and rationales grounded in your study notes.
+      </p>
+
+      <div class="form-group">
+        <label class="form-label" for="quiz-doc-select">Target Document</label>
+        <select id="quiz-doc-select" class="form-control">
+          <!-- Injected via JS -->
+        </select>
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.5rem;">
+        <div class="form-group">
+          <label class="form-label" for="quiz-difficulty">Difficulty</label>
+          <select id="quiz-difficulty" class="form-control">
+            <option value="easy">Beginner / Recall</option>
+            <option value="medium" selected>Associate / Architecture</option>
+            <option value="hard">Professional / Scenario</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="quiz-count">Questions</label>
+          <select id="quiz-count" class="form-control">
+            <option value="4" selected>4 Questions (Sprint)</option>
+            <option value="8">8 Questions (Comprehensive)</option>
+          </select>
+        </div>
+      </div>
+
+      <button id="btn-start-quiz" class="btn btn-primary btn-block" onclick="startQuiz()">
+        🎯 Generate & Begin Quiz
+      </button>
+    </div>
+
+    <!-- Active Quiz Card (Hidden initially) -->
+    <div id="quiz-active-card" class="quiz-box" style="display: none;" role="region" aria-label="Active Quiz">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
+        <span style="font-size: 0.8125rem; color: var(--text-muted); text-transform: uppercase; font-weight: 600;" id="quiz-question-counter">
+          Question 1 of 4
+        </span>
+        <span style="font-size: 0.8125rem; color: #38bdf8; font-weight: 600;" id="quiz-score-tracker">
+          Score: 0
+        </span>
+      </div>
+
+      <div class="quiz-progress-bar">
+        <div id="quiz-progress-fill" class="quiz-progress-fill" style="width: 25%;"></div>
+      </div>
+
+      <h2 id="quiz-question-text" style="font-size: 1.25rem; font-weight: 600; margin-bottom: 1.5rem; line-height: 1.45;">
+        Question text loading...
+      </h2>
+
+      <!-- Options container -->
+      <div id="quiz-options-container" role="radiogroup" aria-label="Quiz Answer Options">
+        <!-- Rendered options -->
+      </div>
+
+      <!-- Explanation box (Revealed after choice) -->
+      <div id="quiz-explanation-box" style="display: none; background: rgba(17, 22, 34, 0.8); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 1.25rem; margin-top: 1.25rem;" role="status" aria-live="polite">
+        <h4 style="font-size: 0.875rem; font-weight: 700; margin-bottom: 0.25rem;" id="explanation-header">
+          Explanation & Rationale
+        </h4>
+        <p style="font-size: 0.875rem; color: var(--text-secondary); line-height: 1.5;" id="quiz-explanation-text"></p>
+      </div>
+
+      <!-- Next question trigger -->
+      <div style="margin-top: 1.5rem; display: flex; justify-content: flex-end;">
+        <button id="btn-next-question" class="btn btn-primary btn-sm" style="display: none;" onclick="advanceQuestion()">
+          Next Question →
+        </button>
+      </div>
+    </div>
+
+    <!-- Quiz Results Summary Card -->
+    <div id="quiz-results-card" class="card" style="max-width: 550px; margin: 0 auto; text-align: center; display: none;" role="region" aria-label="Quiz Results">
+      <div style="font-size: 3rem; margin-bottom: 0.5rem;" id="results-emoji" aria-hidden="true">🏆</div>
+      <h2 class="title-section" style="font-size: 1.75rem;">Quiz Completed!</h2>
+      <p style="color: var(--text-secondary); margin-bottom: 1.5rem;" id="results-subtitle">
+        Here is your performance report based on indexed document material.
+      </p>
+
+      <div style="background: var(--bg-surface); padding: 1.5rem; border-radius: var(--radius-lg); margin-bottom: 2rem; border: 1px solid var(--border-subtle);">
+        <div style="font-size: 3rem; font-weight: 800; color: #818cf8;" id="results-score-pct">100%</div>
+        <div style="font-size: 0.875rem; color: var(--text-muted);" id="results-score-count">4 out of 4 correct</div>
+      </div>
+
+      <div style="display: flex; gap: 0.75rem; justify-content: center; flex-wrap: wrap;">
+        <button class="btn btn-primary" onclick="resetQuiz()">🔁 Retake Quiz</button>
+        <a href="summary.html" class="btn btn-secondary">Review Notes</a>
+        <a href="dashboard.html" class="btn btn-outline">Back to Dashboard</a>
+      </div>
+    </div>
+  </main>
+
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    let activeDocId = null;
+    let quizQuestions = [];
+    let currentIndex = 0;
+    let score = 0;
+    let answered = false;
+
+    // URL parameter support
+    const urlParams = new URLSearchParams(window.location.search);
+    const paramDocId = urlParams.get('doc');
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      await window.populateDocumentSelectors('quiz-doc-select', (selectedId) => {
+        activeDocId = selectedId;
+      }, paramDocId);
+
+      const docs = await window.api.getDocuments();
+      if (!docs || docs.length === 0) {
+        const startBtn = document.getElementById('btn-start-quiz');
+        startBtn.disabled = true;
+        startBtn.textContent = 'Please upload a study document first';
+      }
+    });
+
+    async function startQuiz() {
+      const btn = document.getElementById('btn-start-quiz');
+      btn.textContent = 'Generating Questions...';
+      btn.disabled = true;
+
+      try {
+        const count = parseInt(document.getElementById('quiz-count').value, 10) || 4;
+        quizQuestions = await window.api.generateQuiz(activeDocId, count);
+        currentIndex = 0;
+        score = 0;
+
+        document.getElementById('quiz-setup-card').style.display = 'none';
+        document.getElementById('quiz-results-card').style.display = 'none';
+        document.getElementById('quiz-active-card').style.display = 'block';
+
+        renderQuestion();
+      } catch (err) {
+        window.showToast('Failed to generate quiz', 'error');
+      } finally {
+        btn.textContent = '🎯 Generate & Begin Quiz';
+        btn.disabled = false;
+      }
+    }
+
+    function renderQuestion() {
+      answered = false;
+      const q = quizQuestions[currentIndex];
+      const total = quizQuestions.length;
+
+      document.getElementById('quiz-question-counter').textContent = `Question ${currentIndex + 1} of ${total}`;
+      document.getElementById('quiz-score-tracker').textContent = `Score: ${score}`;
+      document.getElementById('quiz-progress-fill').style.width = `${((currentIndex + 1) / total) * 100}%`;
+      document.getElementById('quiz-question-text').textContent = q.question;
+
+      document.getElementById('quiz-explanation-box').style.display = 'none';
+      document.getElementById('btn-next-question').style.display = 'none';
+
+      const optionsBox = document.getElementById('quiz-options-container');
+      optionsBox.innerHTML = '';
+
+      const letters = ['A', 'B', 'C', 'D'];
+      q.options.forEach((opt, idx) => {
+        const optDiv = document.createElement('div');
+        optDiv.className = 'quiz-option';
+        optDiv.tabIndex = 0;
+        optDiv.setAttribute('role', 'radio');
+        optDiv.setAttribute('aria-checked', 'false');
+        optDiv.setAttribute('aria-label', `Option ${letters[idx]}: ${opt}`);
+        optDiv.innerHTML = `
+          <div class="option-indicator" aria-hidden="true">${letters[idx]}</div>
+          <div style="font-size: 0.9375rem;">${opt}</div>
+        `;
+        optDiv.addEventListener('click', () => handleOptionSelect(idx));
+        optDiv.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            handleOptionSelect(idx);
+          }
+        });
+        optionsBox.appendChild(optDiv);
+      });
+    }
+
+    function handleOptionSelect(selectedIndex) {
+      if (answered) return;
+      answered = true;
+
+      const q = quizQuestions[currentIndex];
+      const optionsBox = document.getElementById('quiz-options-container');
+      const optionElements = optionsBox.querySelectorAll('.quiz-option');
+
+      const isCorrect = selectedIndex === q.correctIndex;
+      if (isCorrect) {
+        score++;
+        document.getElementById('quiz-score-tracker').textContent = `Score: ${score}`;
+        optionElements[selectedIndex].classList.add('correct');
+        optionElements[selectedIndex].setAttribute('aria-checked', 'true');
+      } else {
+        optionElements[selectedIndex].classList.add('wrong');
+        optionElements[selectedIndex].setAttribute('aria-checked', 'true');
+        optionElements[q.correctIndex].classList.add('correct');
+      }
+
+      // Show explanation
+      const expBox = document.getElementById('quiz-explanation-box');
+      const expHeader = document.getElementById('explanation-header');
+      const expText = document.getElementById('quiz-explanation-text');
+
+      if (isCorrect) {
+        expHeader.textContent = '✓ Correct Answer';
+        expHeader.style.color = '#34d399';
+      } else {
+        expHeader.textContent = '✕ Incorrect';
+        expHeader.style.color = '#f87171';
+      }
+
+      expText.textContent = q.explanation;
+      expBox.style.display = 'block';
+
+      // Show Next button
+      document.getElementById('btn-next-question').style.display = 'inline-flex';
+    }
+
+    function advanceQuestion() {
+      if (currentIndex < quizQuestions.length - 1) {
+        currentIndex++;
+        renderQuestion();
+        document.getElementById('quiz-active-card').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      } else {
+        showQuizResults();
+      }
+    }
+
+    function showQuizResults() {
+      document.getElementById('quiz-active-card').style.display = 'none';
+      const resultsCard = document.getElementById('quiz-results-card');
+      resultsCard.style.display = 'block';
+
+      const total = quizQuestions.length;
+      const pct = Math.round((score / total) * 100);
+
+      document.getElementById('results-score-pct').textContent = `${pct}%`;
+      document.getElementById('results-score-count').textContent = `${score} out of ${total} correct`;
+
+      const emoji = document.getElementById('results-emoji');
+      const subtitle = document.getElementById('results-subtitle');
+
+      if (pct >= 80) {
+        emoji.textContent = '🌟';
+        subtitle.textContent = 'Outstanding mastery of the subject material!';
+      } else if (pct >= 50) {
+        emoji.textContent = '👍';
+        subtitle.textContent = 'Good grasp! Review key flashcards to strengthen weak spots.';
+      } else {
+        emoji.textContent = '📚';
+        subtitle.textContent = 'Needs review. We recommend reading through the executive summary and trying again.';
+      }
+
+      resultsCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function resetQuiz() {
+      document.getElementById('quiz-results-card').style.display = 'none';
+      document.getElementById('quiz-setup-card').style.display = 'block';
+    }
+  </script>
+</body>
+</html>

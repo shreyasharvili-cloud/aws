@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Smart Summaries & Flashcards | CloudStudy-AI</title>
+  <link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <!-- Header / Navigation -->
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="index.html" class="brand" aria-label="CloudStudy AI Homepage">
+        <div class="brand-icon">⚡</div>
+        <span class="brand-name">CloudStudy.AI</span>
+      </a>
+
+      <button class="mobile-menu-toggle" id="mobile-menu-btn" aria-label="Toggle navigation" aria-expanded="false">☰</button>
+
+      <ul class="nav-links">
+        <li><a href="index.html" class="nav-link">Home</a></li>
+        <li><a href="dashboard.html" class="nav-link">Dashboard</a></li>
+        <li><a href="upload.html" class="nav-link">Upload</a></li>
+        <li><a href="chat.html" class="nav-link">AI Tutor</a></li>
+        <li><a href="summary.html" class="nav-link active">Summaries</a></li>
+        <li><a href="quiz.html" class="nav-link">Quizzes</a></li>
+      </ul>
+
+      <div class="nav-actions" id="nav-user-container"></div>
+    </div>
+  </header>
+
+  <main class="container container-sm" style="padding: 2.5rem 1.5rem 5rem;">
+    <!-- Top Document Control Header -->
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; margin-bottom: 2rem;">
+      <div style="display: flex; align-items: center; gap: 0.75rem;">
+        <label for="summary-doc-select" style="font-weight: 600;">Select Document:</label>
+        <select id="summary-doc-select" class="form-control" style="width: auto; padding: 0.4rem 0.8rem; font-size: 0.875rem;">
+          <!-- Injected via JS -->
+        </select>
+      </div>
+
+      <div style="display: flex; gap: 0.5rem;">
+        <button id="btn-export-md" class="btn btn-secondary btn-sm" onclick="exportSummaryMarkdown()" title="Export notes as Markdown file">
+          📥 Export Markdown
+        </button>
+        <button id="btn-refresh-summary" class="btn btn-outline btn-sm" onclick="loadSummary()" title="Re-synthesize summary from document">
+          🔄 Re-synthesize
+        </button>
+      </div>
+    </div>
+
+    <!-- Tab navigation -->
+    <div class="tabs-nav" role="tablist">
+      <button id="tab-overview" class="tab-btn active" role="tab" aria-selected="true" onclick="switchSummaryTab('overview')">Executive Overview</button>
+      <button id="tab-takeaways" class="tab-btn" role="tab" aria-selected="false" onclick="switchSummaryTab('takeaways')">Key Takeaways</button>
+      <button id="tab-flashcards" class="tab-btn" role="tab" aria-selected="false" onclick="switchSummaryTab('flashcards')">Study Flashcards</button>
+    </div>
+
+    <!-- Content Sections -->
+    <div id="loading-state" style="text-align: center; padding: 3rem 0; display: none;" role="status">
+      <p style="color: var(--text-muted);">Synthesizing document via Amazon Bedrock...</p>
+    </div>
+
+    <!-- Empty State -->
+    <div id="empty-state" class="card" style="display: none; text-align: center; padding: 3rem 1.5rem;">
+      <div style="font-size: 2.5rem; margin-bottom: 1rem;">📚</div>
+      <h3 style="font-size: 1.25rem; margin-bottom: 0.5rem;">No Documents Found</h3>
+      <p style="color: var(--text-secondary); margin-bottom: 1.5rem;">Please upload a document to generate summaries and flashcards.</p>
+      <a href="upload.html" class="btn btn-primary btn-sm">Upload Study Material</a>
+    </div>
+
+    <!-- 1. Executive Overview Tab -->
+    <div id="section-overview">
+      <div class="card" style="margin-bottom: 1.5rem;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+          <h2 class="title-card" id="summary-doc-title">Executive Summary</h2>
+          <span class="hero-badge" style="margin: 0;">5 min read</span>
+        </div>
+        <p id="summary-text" style="color: var(--text-secondary); line-height: 1.7; font-size: 0.95rem;">
+          Loading document insights...
+        </p>
+      </div>
+
+      <div class="card" style="border-color: rgba(6, 182, 212, 0.3);">
+        <h3 style="font-size: 1rem; font-weight: 600; margin-bottom: 0.5rem; color: #38bdf8;">💡 Suggested Study Focus</h3>
+        <p style="font-size: 0.875rem; color: var(--text-secondary);">
+          Review the flashcard deck below to test active recall on architectural definitions before attempting the practice quiz.
+        </p>
+      </div>
+    </div>
+
+    <!-- 2. Key Takeaways Tab -->
+    <div id="section-takeaways" style="display: none;">
+      <h2 class="title-card" style="margin-bottom: 1rem;">Core Architectural Concepts</h2>
+      <div id="takeaways-container">
+        <!-- Injected via JS -->
+      </div>
+    </div>
+
+    <!-- 3. Study Flashcards Tab -->
+    <div id="section-flashcards" style="display: none;">
+      <div 
+        class="card" 
+        style="min-height: 240px; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; cursor: pointer; padding: 2.5rem; border-color: rgba(99, 102, 241, 0.4);" 
+        onclick="flipFlashcard()" 
+        id="flashcard-box"
+        tabindex="0"
+        role="button"
+        aria-label="Flashcard. Click or press Enter to flip."
+      >
+        <span style="font-size: 0.75rem; text-transform: uppercase; color: #818cf8; font-weight: 700; letter-spacing: 0.05em; margin-bottom: 1rem;" id="flashcard-side-label">
+          Question (Click or press Enter to reveal answer)
+        </span>
+        <h3 style="font-size: 1.25rem; font-weight: 600; line-height: 1.4; max-width: 550px;" id="flashcard-content">
+          Loading flashcard...
+        </h3>
+      </div>
+
+      <!-- Flashcard Controls -->
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 1.25rem;">
+        <button class="btn btn-secondary btn-sm" onclick="prevFlashcard()" aria-label="Previous flashcard">← Previous</button>
+        <span style="font-size: 0.875rem; color: var(--text-secondary);" id="flashcard-counter">Card 1 of 4</span>
+        <button class="btn btn-primary btn-sm" onclick="nextFlashcard()" aria-label="Next flashcard">Next Card →</button>
+      </div>
+    </div>
+  </main>
+
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    let activeDocId = null;
+    let summaryData = null;
+    let currentCardIndex = 0;
+    let isFlipped = false;
+
+    // URL parameter support
+    const urlParams = new URLSearchParams(window.location.search);
+    const paramDocId = urlParams.get('doc');
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      // populate with defaultSelectedId to prevent double-load
+      await window.populateDocumentSelectors('summary-doc-select', (selectedId) => {
+        activeDocId = selectedId;
+        loadSummary();
+      }, paramDocId);
+
+      // Keyboard accessibility for flashcards
+      const flashcardBox = document.getElementById('flashcard-box');
+      if (flashcardBox) {
+        flashcardBox.addEventListener('keydown', (e) => {
+          if (e.key === ' ' || e.key === 'Enter') {
+            e.preventDefault();
+            flipFlashcard();
+          } else if (e.key === 'ArrowRight') {
+            nextFlashcard();
+          } else if (e.key === 'ArrowLeft') {
+            prevFlashcard();
+          }
+        });
+      }
+    });
+
+    async function loadSummary() {
+      const emptyState = document.getElementById('empty-state');
+      const overviewSection = document.getElementById('section-overview');
+      const refreshBtn = document.getElementById('btn-refresh-summary');
+
+      if (!activeDocId) {
+        emptyState.style.display = 'block';
+        overviewSection.style.display = 'none';
+        return;
+      }
+
+      emptyState.style.display = 'none';
+      document.getElementById('loading-state').style.display = 'block';
+      overviewSection.style.opacity = '0.4';
+      if (refreshBtn) refreshBtn.disabled = true;
+
+      try {
+        summaryData = await window.api.generateSummary(activeDocId);
+        renderSummaryUI(summaryData);
+      } catch (err) {
+        window.showToast('Failed to load summary', 'error');
+      } finally {
+        document.getElementById('loading-state').style.display = 'none';
+        overviewSection.style.opacity = '1';
+        if (refreshBtn) refreshBtn.disabled = false;
+      }
+    }
+
+    function renderSummaryUI(data) {
+      if (!data) return;
+      document.getElementById('summary-doc-title').textContent = data.title;
+      document.getElementById('summary-text').textContent = data.executiveSummary;
+
+      // Render Key Takeaways
+      const takeawaysBox = document.getElementById('takeaways-container');
+      takeawaysBox.innerHTML = '';
+      if (data.keyPoints && data.keyPoints.length > 0) {
+        data.keyPoints.forEach((point, i) => {
+          const card = document.createElement('div');
+          card.className = 'key-point-card';
+          card.innerHTML = `<strong>Concept ${i + 1}:</strong> ${point}`;
+          takeawaysBox.appendChild(card);
+        });
+      }
+
+      // Reset flashcards
+      currentCardIndex = 0;
+      isFlipped = false;
+      renderCurrentCard();
+    }
+
+    function switchSummaryTab(tabName) {
+      ['overview', 'takeaways', 'flashcards'].forEach(t => {
+        const btn = document.getElementById(`tab-${t}`);
+        const sec = document.getElementById(`section-${t}`);
+        if (btn) {
+          btn.classList.remove('active');
+          btn.setAttribute('aria-selected', 'false');
+        }
+        if (sec) sec.style.display = 'none';
+      });
+
+      const activeBtn = document.getElementById(`tab-${tabName}`);
+      const activeSec = document.getElementById(`section-${tabName}`);
+      if (activeBtn) {
+        activeBtn.classList.add('active');
+        activeBtn.setAttribute('aria-selected', 'true');
+      }
+      if (activeSec) activeSec.style.display = 'block';
+    }
+
+    function renderCurrentCard() {
+      if (!summaryData || !summaryData.flashcards || summaryData.flashcards.length === 0) return;
+      const card = summaryData.flashcards[currentCardIndex];
+      const contentElem = document.getElementById('flashcard-content');
+      const sideLabel = document.getElementById('flashcard-side-label');
+      const counterElem = document.getElementById('flashcard-counter');
+
+      if (!isFlipped) {
+        sideLabel.textContent = 'Question (Click or press Enter to reveal answer)';
+        sideLabel.style.color = '#818cf8';
+        contentElem.textContent = card.q;
+      } else {
+        sideLabel.textContent = 'Answer (Click or press Enter to see question)';
+        sideLabel.style.color = '#34d399';
+        contentElem.textContent = card.a;
+      }
+
+      counterElem.textContent = `Card ${currentCardIndex + 1} of ${summaryData.flashcards.length}`;
+    }
+
+    function flipFlashcard() {
+      isFlipped = !isFlipped;
+      renderCurrentCard();
+    }
+
+    function nextFlashcard() {
+      if (!summaryData || !summaryData.flashcards || summaryData.flashcards.length === 0) return;
+      currentCardIndex = (currentCardIndex + 1) % summaryData.flashcards.length;
+      isFlipped = false;
+      renderCurrentCard();
+    }
+
+    function prevFlashcard() {
+      if (!summaryData || !summaryData.flashcards || summaryData.flashcards.length === 0) return;
+      currentCardIndex = (currentCardIndex - 1 + summaryData.flashcards.length) % summaryData.flashcards.length;
+      isFlipped = false;
+      renderCurrentCard();
+    }
+
+    function exportSummaryMarkdown() {
+      if (!summaryData) {
+        window.showToast('No summary loaded to export.', 'error');
+        return;
+      }
+      let md = `# Study Summary: ${summaryData.title}\n\n`;
+      md += `## Executive Summary\n${summaryData.executiveSummary}\n\n`;
+      md += `## Key Takeaways\n`;
+      if (summaryData.keyPoints) {
+        summaryData.keyPoints.forEach(p => md += `- ${p}\n`);
+      }
+      md += `\n## Flashcards\n`;
+      if (summaryData.flashcards) {
+        summaryData.flashcards.forEach(f => md += `**Q: ${f.q}**\n*A: ${f.a}*\n\n`);
+      }
+
+      const blob = new Blob([md], { type: 'text/markdown' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${summaryData.title.replace(/\.[^/.]+$/, '')}-Summary.md`;
+      a.click();
+      URL.revokeObjectURL(url);
+      window.showToast('Markdown notes exported!', 'success');
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CloudStudy-AI | Intelligent AI Study Companion</title>
+  <link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <!-- Header / Navigation -->
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="index.html" class="brand" aria-label="CloudStudy AI Homepage">
+        <div class="brand-icon">⚡</div>
+        <span class="brand-name">CloudStudy.AI</span>
+        <span class="brand-badge">AWS Bedrock</span>
+      </a>
+
+      <button class="mobile-menu-toggle" id="mobile-menu-btn" aria-label="Toggle navigation" aria-expanded="false">☰</button>
+
+      <ul class="nav-links">
+        <li><a href="index.html" class="nav-link active">Home</a></li>
+        <li><a href="dashboard.html" class="nav-link">Dashboard</a></li>
+        <li><a href="upload.html" class="nav-link">Upload</a></li>
+        <li><a href="chat.html" class="nav-link">AI Tutor</a></li>
+        <li><a href="summary.html" class="nav-link">Summaries</a></li>
+        <li><a href="quiz.html" class="nav-link">Quizzes</a></li>
+      </ul>
+
+      <div class="nav-actions" id="nav-user-container">
+        <!-- Injected via auth.js / app.js -->
+        <a href="login.html" class="btn btn-outline btn-sm">Sign In</a>
+        <a href="login.html" class="btn btn-primary btn-sm">Get Started</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <main>
+    <section class="hero">
+      <div class="hero-glow"></div>
+      <div class="container hero-content">
+        <div class="hero-badge">
+          <span>🚀 Serverless Architecture on AWS</span>
+        </div>
+        <h1 class="title-hero">
+          Transform Your Study Notes into <br>
+          <span class="gradient-text">Interactive AI Knowledge</span>
+        </h1>
+        <p class="subtitle">
+          Upload syllabi, lecture slides, and PDF textbooks. CloudStudy-AI parses your material using AWS Bedrock and RAG to generate smart summaries, interactive quizzes, and a personalized 24/7 AI tutor with source citations.
+        </p>
+        <div class="hero-buttons">
+          <a href="dashboard.html" class="btn btn-primary btn-lg">Launch Study App →</a>
+          <a href="upload.html" class="btn btn-secondary btn-lg">Upload Documents</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Key Features Section -->
+    <section class="container" style="padding: 2rem 0 5rem;">
+      <div style="text-align: center; margin-bottom: 2.5rem;">
+        <h2 class="title-section">Accelerate Your Learning Workflow</h2>
+        <p class="subtitle" style="margin: 0 auto;">Everything you need to master complex technical concepts faster and retain them longer.</p>
+      </div>
+
+      <div class="features-grid">
+        <!-- Feature 1 -->
+        <div class="feature-card">
+          <div class="feature-icon-box" aria-hidden="true">📄</div>
+          <h3 class="title-card">Document Ingestion & RAG</h3>
+          <p style="color: var(--text-secondary); font-size: 0.9375rem;">
+            Upload PDFs, notes, and technical manuals. Textract & Bedrock Knowledge Bases vectorize and index every page with precise semantic search.
+          </p>
+          <div style="margin-top: 1.25rem;">
+            <a href="upload.html" class="btn btn-outline btn-sm">Upload Material →</a>
+          </div>
+        </div>
+
+        <!-- Feature 2 -->
+        <div class="feature-card">
+          <div class="feature-icon-box" aria-hidden="true">💬</div>
+          <h3 class="title-card">Context-Aware AI Tutor</h3>
+          <p style="color: var(--text-secondary); font-size: 0.9375rem;">
+            Engage in deep dialogue with your study material. Get explanations grounded in your exact notes with verifiable page citations.
+          </p>
+          <div style="margin-top: 1.25rem;">
+            <a href="chat.html" class="btn btn-outline btn-sm">Chat With Notes →</a>
+          </div>
+        </div>
+
+        <!-- Feature 3 -->
+        <div class="feature-card">
+          <div class="feature-icon-box" aria-hidden="true">📊</div>
+          <h3 class="title-card">Executive Summaries</h3>
+          <p style="color: var(--text-secondary); font-size: 0.9375rem;">
+            Distill 100+ page textbooks into high-impact key takeaways, visual bullet points, and memory-boosting flashcard decks.
+          </p>
+          <div style="margin-top: 1.25rem;">
+            <a href="summary.html" class="btn btn-outline btn-sm">Generate Summary →</a>
+          </div>
+        </div>
+
+        <!-- Feature 4 -->
+        <div class="feature-card">
+          <div class="feature-icon-box" aria-hidden="true">🎯</div>
+          <h3 class="title-card">Adaptive AI Quizzes</h3>
+          <p style="color: var(--text-secondary); font-size: 0.9375rem;">
+            Generate multiple choice self-assessments on demand. Test your readiness with instant feedback and in-depth rationales.
+          </p>
+          <div style="margin-top: 1.25rem;">
+            <a href="quiz.html" class="btn btn-outline btn-sm">Practice Quiz →</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Cloud Architecture Spotlight -->
+      <div class="card" style="margin-top: 2rem; background: linear-gradient(180deg, var(--bg-card) 0%, rgba(17, 22, 34, 0.9) 100%); border-color: rgba(99, 102, 241, 0.3);">
+        <div style="display: flex; flex-wrap: wrap; gap: 2rem; align-items: center; justify-content: space-between;">
+          <div>
+            <span class="hero-badge">Architecture Blueprint</span>
+            <h3 class="title-section" style="font-size: 1.5rem; margin-top: 0.5rem;">Built for Scale on AWS Cloud Infrastructure</h3>
+            <p style="color: var(--text-secondary); max-width: 600px; font-size: 0.9375rem;">
+              Amazon S3 stores documents securely, AWS Lambda orchestrates serverless pipelines, Amazon Bedrock Knowledge Bases provide embeddings, and DynamoDB tracks user mastery metrics.
+            </p>
+          </div>
+          <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+            <div style="text-align: center; padding: 1rem 1.5rem; background: var(--bg-surface); border-radius: var(--radius-md); border: 1px solid var(--border-subtle);">
+              <div style="font-size: 1.5rem; font-weight: 700; color: #818cf8;">11 9's</div>
+              <div style="font-size: 0.75rem; color: var(--text-muted);">S3 Durability</div>
+            </div>
+            <div style="text-align: center; padding: 1rem 1.5rem; background: var(--bg-surface); border-radius: var(--radius-md); border: 1px solid var(--border-subtle);">
+              <div style="font-size: 1.5rem; font-weight: 700; color: #38bdf8;">Bedrock</div>
+              <div style="font-size: 0.75rem; color: var(--text-muted);">Claude 3.5 AI</div>
+            </div>
+            <div style="text-align: center; padding: 1rem 1.5rem; background: var(--bg-surface); border-radius: var(--radius-md); border: 1px solid var(--border-subtle);">
+              <div style="font-size: 1.5rem; font-weight: 700; color: #34d399;">Serverless</div>
+              <div style="font-size: 0.75rem; color: var(--text-muted);">Zero Idle Cost</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer style="margin-top: auto; border-top: 1px solid var(--border-subtle); padding: 2rem 0; background: var(--bg-surface); text-align: center;">
+    <div class="container" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+      <div style="display: flex; align-items: center; gap: 0.5rem;">
+        <span style="font-weight: 700; color: #818cf8;">CloudStudy.AI</span>
+        <span style="color: var(--text-muted); font-size: 0.8125rem;">© 2026 CloudStudy Platform</span>
+      </div>
+      <div style="display: flex; gap: 1.5rem; font-size: 0.875rem; color: var(--text-secondary);">
+        <a href="dashboard.html">Dashboard</a>
+        <a href="upload.html">Upload</a>
+        <a href="chat.html">AI Chat</a>
+        <a href="quiz.html">Quizzes</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

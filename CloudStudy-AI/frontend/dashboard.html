@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard | CloudStudy-AI</title>
+  <link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <!-- Header / Navigation -->
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="index.html" class="brand" aria-label="CloudStudy AI Homepage">
+        <div class="brand-icon">⚡</div>
+        <span class="brand-name">CloudStudy.AI</span>
+      </a>
+
+      <button class="mobile-menu-toggle" id="mobile-menu-btn" aria-label="Toggle navigation" aria-expanded="false">☰</button>
+
+      <ul class="nav-links">
+        <li><a href="index.html" class="nav-link">Home</a></li>
+        <li><a href="dashboard.html" class="nav-link active">Dashboard</a></li>
+        <li><a href="upload.html" class="nav-link">Upload</a></li>
+        <li><a href="chat.html" class="nav-link">AI Tutor</a></li>
+        <li><a href="summary.html" class="nav-link">Summaries</a></li>
+        <li><a href="quiz.html" class="nav-link">Quizzes</a></li>
+      </ul>
+
+      <div class="nav-actions" id="nav-user-container">
+        <!-- Managed by auth.js -->
+      </div>
+    </div>
+  </header>
+
+  <main class="container" style="padding: 2.5rem 1.5rem 4rem;">
+    <!-- Welcome Header -->
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; margin-bottom: 2rem;">
+      <div>
+        <h1 class="title-section" style="margin-bottom: 0.25rem;">
+          Welcome Back, <span id="user-display-name" class="gradient-text">Learner</span> 👋
+        </h1>
+        <p style="color: var(--text-secondary); font-size: 0.9375rem;">Here is your AI study progress across your indexed materials.</p>
+      </div>
+      <div>
+        <a href="upload.html" class="btn btn-primary">+ Upload New Document</a>
+      </div>
+    </div>
+
+    <!-- Stats Overview -->
+    <div class="dashboard-grid">
+      <div class="stat-card">
+        <div class="stat-icon" style="background: rgba(79, 70, 229, 0.15); color: #818cf8;" aria-hidden="true">📚</div>
+        <div>
+          <div class="stat-value" id="stat-docs">2</div>
+          <div class="stat-label">Indexed Documents</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon" style="background: rgba(6, 182, 212, 0.15); color: #38bdf8;" aria-hidden="true">🎯</div>
+        <div>
+          <div class="stat-value" id="stat-quizzes">12</div>
+          <div class="stat-label">Quizzes Completed</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon" style="background: rgba(16, 185, 129, 0.15); color: #34d399;" aria-hidden="true">⏱️</div>
+        <div>
+          <div class="stat-value" id="stat-hours">18.5h</div>
+          <div class="stat-label">Study Time</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon" style="background: rgba(245, 158, 11, 0.15); color: #fbbf24;" aria-hidden="true">📈</div>
+        <div>
+          <div class="stat-value" id="stat-retention">94%</div>
+          <div class="stat-label">Concept Retention</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick Launch Actions -->
+    <h2 class="title-card" style="margin-bottom: 1rem;">Study Workflows</h2>
+    <div class="action-grid">
+      <a href="upload.html" class="action-tile">
+        <div style="font-size: 2rem;" aria-hidden="true">📤</div>
+        <div>
+          <h3 style="font-size: 1.125rem; font-weight: 600; margin-bottom: 0.25rem;">Upload Material</h3>
+          <p style="font-size: 0.8125rem; color: var(--text-secondary);">Ingest PDFs, slide decks, and notes to S3.</p>
+        </div>
+        <span style="font-size: 0.8125rem; color: #818cf8; font-weight: 600;">Go to Upload →</span>
+      </a>
+
+      <a href="chat.html" class="action-tile">
+        <div style="font-size: 2rem;" aria-hidden="true">💬</div>
+        <div>
+          <h3 style="font-size: 1.125rem; font-weight: 600; margin-bottom: 0.25rem;">AI Study Tutor</h3>
+          <p style="font-size: 0.8125rem; color: var(--text-secondary);">Ask questions with grounded page citations.</p>
+        </div>
+        <span style="font-size: 0.8125rem; color: #818cf8; font-weight: 600;">Start Chat →</span>
+      </a>
+
+      <a href="summary.html" class="action-tile">
+        <div style="font-size: 2rem;" aria-hidden="true">📝</div>
+        <div>
+          <h3 style="font-size: 1.125rem; font-weight: 600; margin-bottom: 0.25rem;">Smart Summaries</h3>
+          <p style="font-size: 0.8125rem; color: var(--text-secondary);">Extract core takeaways and flashcards.</p>
+        </div>
+        <span style="font-size: 0.8125rem; color: #818cf8; font-weight: 600;">View Summaries →</span>
+      </a>
+
+      <a href="quiz.html" class="action-tile">
+        <div style="font-size: 2rem;" aria-hidden="true">🎯</div>
+        <div>
+          <h3 style="font-size: 1.125rem; font-weight: 600; margin-bottom: 0.25rem;">Practice Quiz</h3>
+          <p style="font-size: 0.8125rem; color: var(--text-secondary);">Test understanding with Bedrock AI questions.</p>
+        </div>
+        <span style="font-size: 0.8125rem; color: #818cf8; font-weight: 600;">Take Quiz →</span>
+      </a>
+    </div>
+
+    <!-- Uploaded Documents Library -->
+    <div class="card">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem;">
+        <h2 class="title-card" style="margin: 0;">Your Knowledge Base</h2>
+        <span style="font-size: 0.8125rem; color: var(--text-muted);" id="doc-count-badge">2 Documents Ready</span>
+      </div>
+
+      <div style="overflow-x: auto;">
+        <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 0.9375rem;">
+          <thead>
+            <tr style="border-bottom: 1px solid var(--border-subtle); color: var(--text-secondary); font-size: 0.8125rem;">
+              <th style="padding: 0.75rem 0.5rem;">Document</th>
+              <th style="padding: 0.75rem 0.5rem;">Size / Pages</th>
+              <th style="padding: 0.75rem 0.5rem;">Uploaded</th>
+              <th style="padding: 0.75rem 0.5rem;">Status</th>
+              <th style="padding: 0.75rem 0.5rem; text-align: right;">Study Actions</th>
+            </tr>
+          </thead>
+          <tbody id="documents-table-body">
+            <!-- Dynamically populated -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    // Ensure default demo user if unauthenticated
+    if (!window.Auth.isAuthenticated()) {
+      window.Auth.loginAsDemo();
+    }
+
+    async function loadDashboard() {
+      const user = window.Auth.getCurrentUser();
+      if (user) {
+        document.getElementById('user-display-name').textContent = user.name;
+      }
+
+      const stats = await window.api.getStats();
+      document.getElementById('stat-docs').textContent = stats.documentsCount;
+      document.getElementById('stat-quizzes').textContent = stats.quizzesTaken;
+      document.getElementById('stat-hours').textContent = stats.studyHours;
+      document.getElementById('stat-retention').textContent = stats.retentionRate;
+
+      const docs = await window.api.getDocuments();
+      document.getElementById('doc-count-badge').textContent = `${docs.length} Document${docs.length === 1 ? '' : 's'} Ready`;
+      
+      const tbody = document.getElementById('documents-table-body');
+      tbody.innerHTML = '';
+
+      if (docs.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="5" style="text-align: center; padding: 2.5rem; color: var(--text-muted);">
+              No documents yet. <a href="upload.html" style="color: #818cf8; text-decoration: underline;">Upload your first study document</a> to begin!
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      docs.forEach(doc => {
+        const tr = document.createElement('tr');
+        tr.style.borderBottom = '1px solid rgba(255, 255, 255, 0.05)';
+        tr.innerHTML = `
+          <td style="padding: 1rem 0.5rem; font-weight: 500;">
+            <div style="display: flex; align-items: center; gap: 0.6rem;">
+              <span style="font-size: 1.25rem;" aria-hidden="true">📄</span>
+              <div>
+                <div>${doc.title}</div>
+                <small style="color: var(--text-muted); font-size: 0.75rem;">${doc.subject || 'General'}</small>
+              </div>
+            </div>
+          </td>
+          <td style="padding: 1rem 0.5rem; color: var(--text-secondary); font-size: 0.8125rem;">${doc.size} • ${doc.pages} pgs</td>
+          <td style="padding: 1rem 0.5rem; color: var(--text-secondary); font-size: 0.8125rem;">${doc.uploadedAt}</td>
+          <td style="padding: 1rem 0.5rem;">
+            <span style="font-size: 0.75rem; background: rgba(16, 185, 129, 0.15); color: #34d399; padding: 0.2rem 0.6rem; border-radius: var(--radius-full); font-weight: 600;">
+              ✓ ${doc.status}
+            </span>
+          </td>
+          <td style="padding: 1rem 0.5rem; text-align: right;">
+            <div style="display: inline-flex; gap: 0.4rem;">
+              <a href="chat.html?doc=${doc.id}" class="btn btn-outline btn-sm" title="Chat with this document">Chat</a>
+              <a href="summary.html?doc=${doc.id}" class="btn btn-secondary btn-sm" title="View Summary">Summary</a>
+              <a href="quiz.html?doc=${doc.id}" class="btn btn-primary btn-sm" title="Practice Quiz">Quiz</a>
+            </div>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', loadDashboard);
+  </script>
+</body>
+</html>
